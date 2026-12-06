@@ -1,0 +1,51 @@
+# EgressMap documentation
+
+## 1. Overview
+_What the tool does in two or three sentences, and who it is for._
+
+## 2. Objectives and goals
+- 
+- 
+
+## 3. System architecture
+_Diagram of the data flow: Rhino layers → grid → walkable graph → shortest paths → evaluation → outputs._
+
+| Stage | Grasshopper components / code | Notes |
+|---|---|---|
+| Input | Layer reference (Elefront or Rhino 8 Query Layer Objects) | |
+| Grid | Square Grid, Point in Curve | |
+| Graph | Script: neighbour links, Curve-Curve intersection with walls | |
+| Distances | Script: multi-source Dijkstra | |
+| Evaluate | Larger Than, Gradient | |
+| Output | Custom Preview, Shortest path polyline, CSV export | |
+
+## 4. Inputs and parameters
+| Name | Type | Default | Description |
+|---|---|---|---|
+| Floor | Curve | | Closed floor outline |
+| Walls | Curves | | Walls and obstacles |
+| Exits | Points | | Exit locations |
+| Rooms | Curves (optional) | | Room outlines for the report |
+| Grid size | Number (m) | 0.5 | Sampling cell size |
+| Limit | Number (m) | 30 | Maximum allowed travel distance |
+
+## 5. Outputs
+- Heat map of travel distance
+- Cells over the limit highlighted
+- Longest escape path
+- CSV report: room, max distance, pass/fail
+
+## 6. Step-by-step use
+1. 
+2. 
+3. 
+
+## 7. Examples
+_Screenshots of 2 or 3 test plans and results._
+
+## 8. Limits and future work
+- 
+- 
+
+## 9. Video
+_Link to the demo video._

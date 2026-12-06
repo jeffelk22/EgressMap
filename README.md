@@ -1,0 +1,54 @@
+# EgressMap
+
+Escape route distance checker for Rhino / Grasshopper.
+IAAC MaAI 2026-27 hackathon project by Jeff and Luca.
+
+EgressMap reads a floor plan with rooms, walls and exits, computes the real
+walking distance from every point on the floor to the nearest exit, and colours
+the plan so areas that exceed a chosen travel-distance limit stand out
+immediately.
+
+## Objectives
+- Give designers instant feedback on escape distances while the plan is still changing.
+- Replace manual measuring of travel paths with a live heat map.
+- Flag rooms and zones that break the chosen limit, with a short report.
+
+## How it works (system architecture)
+1. **Input**: floor outline, wall/obstacle curves, exit points (Rhino layers
+   `EM_Floor`, `EM_Walls`, `EM_Exits`), grid size and distance limit.
+2. **Grid**: the floor is sampled with a square grid of points (cells inside
+   walls or outside the floor are removed).
+3. **Graph**: neighbouring cells are connected (8 directions) unless a wall
+   crosses the link.
+4. **Distances**: a multi-source shortest-path search (Dijkstra) starts from
+   all exits at once and gives each cell its walking distance to the nearest exit.
+5. **Evaluate**: each cell is compared with the limit (for example 30 m, or 45 m
+   with two exits; set to your local code).
+6. **Output**: coloured heat map, worst-case path drawn for the farthest point,
+   and a per-room table (max distance, pass/fail) exported to CSV.
+
+## Requirements
+- Rhino 8 with Grasshopper. Core logic in a GhPython / C# script component;
+  no extra plugins needed.
+
+## Usage
+1. Draw the plan on the `EM_Floor`, `EM_Walls` and `EM_Exits` layers (rooms
+   optionally on `EM_Rooms`).
+2. Open `grasshopper/EgressMap.gh`.
+3. Set grid size and distance limit with the sliders.
+4. Move walls or exits in Rhino and watch the map update.
+5. Export the room report as CSV.
+
+## Limits
+- 2D, single floor: stairs and vertical routes are not modelled.
+- Accuracy depends on grid size; smaller cells are more precise but slower.
+- Doors are treated as openings in wall curves; door widths and swing are not checked.
+- Distance limits are user inputs, not a full code compliance check.
+
+## Repo layout
+- `grasshopper/` Grasshopper definitions and script components
+- `examples/` sample Rhino plans
+- `docs/` tool documentation
+
+## Team
+Jeff and Luca, IAAC Master in AI for Architecture & Business Innovation 2026-27.
