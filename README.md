@@ -32,12 +32,20 @@ immediately.
   no extra plugins needed.
 
 ## Usage
-1. Draw the plan on the `EM_Floor`, `EM_Walls` and `EM_Exits` layers (rooms
-   optionally on `EM_Rooms`).
-2. Open `grasshopper/EgressMap.gh`.
-3. Set grid size and distance limit with the sliders.
+1. Draw the plan on the `EM_Floor`, `EM_Walls` (doors = gaps) and `EM_Exits` layers,
+   rooms optionally on `EM_Rooms`. Or run `examples/make_demo_plan.py` to get a demo plan.
+2. Paste `grasshopper/egressmap.py` into a Grasshopper Python 3 Script component and set its
+   inputs and outputs as described in [docs/SETUP.md](docs/SETUP.md).
+3. Set grid size and distance limit with sliders.
 4. Move walls or exits in Rhino and watch the map update.
-5. Export the room report as CSV.
+5. Optionally give a CSV path to export the room report.
+
+## Tests
+The distance engine is plain Python and can be tested without Rhino:
+
+```
+python3 tests/test_core.py
+```
 
 ## Limits
 - 2D, single floor: stairs and vertical routes are not modelled.
@@ -46,8 +54,9 @@ immediately.
 - Distance limits are user inputs, not a full code compliance check.
 
 ## Repo layout
-- `grasshopper/` Grasshopper definitions and script components
-- `examples/` sample Rhino plans
+- `grasshopper/egressmap.py` the Grasshopper script component
+- `tests/` tests for the distance engine
+- `examples/make_demo_plan.py` draws a demo office plan in Rhino
 - `docs/` tool documentation
 
 ## Team
