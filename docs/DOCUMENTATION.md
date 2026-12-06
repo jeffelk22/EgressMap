@@ -8,14 +8,15 @@ _What the tool does in two or three sentences, and who it is for._
 - 
 
 ## 3. System architecture
-_Diagram of the data flow: Rhino layers → grid → walkable graph → shortest paths → evaluation → outputs._
+_Diagram of the data flow: Rhino layers → grid heat map + corner visibility graph → exact room check → outputs._
 
 | Stage | Grasshopper components / code | Notes |
 |---|---|---|
 | Input | Layer reference (Elefront or Rhino 8 Query Layer Objects) | |
 | Grid | Square Grid, Point in Curve | |
 | Graph | Script: neighbour links, Curve-Curve intersection with walls | |
-| Distances | Script: multi-source Dijkstra | |
+| Distances | Script: multi-source Dijkstra on the grid | colours |
+| Exact routes | Script: visibility graph through wall corners | room pass/fail, longest route |
 | Evaluate | Larger Than, Gradient | |
 | Output | Custom Preview, Shortest path polyline, CSV export | |
 

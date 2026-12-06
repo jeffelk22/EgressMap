@@ -15,17 +15,18 @@ immediately.
 
 ## How it works (system architecture)
 1. **Input**: floor outline, wall/obstacle curves, exit points (Rhino layers
-   `EM_Floor`, `EM_Walls`, `EM_Exits`), grid size and distance limit.
-2. **Grid**: the floor is sampled with a square grid of points (cells inside
-   walls or outside the floor are removed).
-3. **Graph**: neighbouring cells are connected (8 directions) unless a wall
-   crosses the link.
-4. **Distances**: a multi-source shortest-path search (Dijkstra) starts from
-   all exits at once and gives each cell its walking distance to the nearest exit.
-5. **Evaluate**: each cell is compared with the limit (for example 30 m, or 45 m
-   with two exits; set to your local code).
-6. **Output**: coloured heat map, worst-case path drawn for the farthest point,
-   and a per-room table (max distance, pass/fail) exported to CSV.
+   `EM_Floor`, `EM_Walls`, `EM_Exits`), optional rooms, grid size and distance limit.
+2. **Heat map (grid)**: the floor is sampled with a square grid; neighbouring cells are
+   linked in 8 directions unless a wall crosses the link, and a multi-source Dijkstra
+   from all exits gives every cell its walking distance. This drives the colours.
+3. **Exact routes (visibility graph)**: nodes are the exits plus points just off every
+   wall corner and free wall end. Nodes that can see each other are linked by straight
+   lines, so routes bend only at corners, like a real shortest path.
+4. **Evaluate**: room corners and the farthest grid cells are checked against the
+   visibility graph to get exact distances, compared with the limit (for example 30 m,
+   set to your local code).
+5. **Output**: coloured heat map, exact longest escape route, per-room pass/fail table
+   exported to CSV.
 
 ## Requirements
 - Rhino 8 with Grasshopper. Core logic in a GhPython / C# script component;
@@ -49,7 +50,8 @@ python3 tests/test_core.py
 
 ## Limits
 - 2D, single floor: stairs and vertical routes are not modelled.
-- Accuracy depends on grid size; smaller cells are more precise but slower.
+- Heat map colours come from the grid (up to about 8% long); room results and the longest
+  route use exact distances, checked at room corners and the farthest grid cells.
 - Doors are treated as openings in wall curves; door widths and swing are not checked.
 - Distance limits are user inputs, not a full code compliance check.
 

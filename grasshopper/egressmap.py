@@ -242,6 +242,200 @@ def room_report(res, rooms, limit):
     return rows
 
 
+# ---------------------------------------------------------------------------
+# Exact distances: visibility graph through wall corners
+# ---------------------------------------------------------------------------
+
+class VisibilityGraph(object):
+    """Shortest straight-line routes that bend only at wall corners.
+
+    Nodes are the exits plus points set slightly off every wall corner or free
+    wall end (on its open side). Two nodes are linked when nothing blocks the
+    straight line between them. Dijkstra from all exits gives each node its
+    exact distance; a query point then connects to every node it can see.
+    """
+
+    def __init__(self, floor, walls, exits, offset=0.1):
+        self.offset = offset
+        self.exits = [tuple(e) for e in exits]
+        n = len(floor)
+        edges = [(tuple(floor[i]), tuple(floor[(i + 1) % n])) for i in range(n)]
+        self.segs = [(tuple(a), tuple(b)) for a, b in walls] + edges
+        self.boxes = [(min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1]))
+                      for a, b in self.segs]
+        self.floor = floor
+
+        # corner nodes
+        ends = {}
+        for a, b in self.segs:
+            for p, q in ((a, b), (b, a)):
+                dx, dy = q[0] - p[0], q[1] - p[1]
+                L = math.hypot(dx, dy)
+                if L < 1e-9:
+                    continue
+                key = (round(p[0], 6), round(p[1], 6))
+                ends.setdefault(key, [p, []])[1].append((dx / L, dy / L))
+        self.nodes = list(self.exits)
+        for p, dirs in ends.values():
+            sx = sum(d[0] for d in dirs)
+            sy = sum(d[1] for d in dirs)
+            L = math.hypot(sx, sy)
+            if L < 1e-6:
+                continue  # straight wall or symmetric junction: no bend here
+            c = (p[0] - offset * sx / L, p[1] - offset * sy / L)
+            if point_in_polygon(c[0], c[1], floor):
+                self.nodes.append(c)
+
+        # links and Dijkstra
+        m = len(self.nodes)
+        self.links = [[] for _ in range(m)]
+        ne = len(self.exits)
+        for i in range(m):
+            for j in range(i + 1, m):
+                if i < ne and j < ne:
+                    continue
+                if self.visible(self.nodes[j], self.nodes[i], i < ne):
+                    d = math.hypot(self.nodes[i][0] - self.nodes[j][0],
+                                   self.nodes[i][1] - self.nodes[j][1])
+                    self.links[i].append((j, d))
+                    self.links[j].append((i, d))
+        self.dist = [INF] * m
+        self.parent = [-1] * m
+        heap = []
+        for e in range(ne):
+            self.dist[e] = 0.0
+            heap.append((0.0, e))
+        heapq.heapify(heap)
+        while heap:
+            d, k = heapq.heappop(heap)
+            if d > self.dist[k]:
+                continue
+            for j, w in self.links[k]:
+                if d + w < self.dist[j]:
+                    self.dist[j] = d + w
+                    self.parent[j] = k
+                    heapq.heappush(heap, (d + w, j))
+
+    def visible(self, p, q, q_is_exit=False):
+        """True if the straight line p-q crosses no wall.
+
+        Exits may sit on a wall line (a door in an outer wall), so the last
+        few centimetres before an exit are not checked.
+        """
+        if q_is_exit:
+            L = math.hypot(q[0] - p[0], q[1] - p[1])
+            if L > 1e-9:
+                t = max(0.0, (L - 0.02) / L)
+                q = (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
+        x0, x1 = min(p[0], q[0]), max(p[0], q[0])
+        y0, y1 = min(p[1], q[1]), max(p[1], q[1])
+        for (a, b), (bx0, by0, bx1, by1) in zip(self.segs, self.boxes):
+            if bx1 < x0 or bx0 > x1 or by1 < y0 or by0 > y1:
+                continue
+            if segments_intersect(p, q, a, b):
+                return False
+        return True
+
+    def query(self, q):
+        """Exact walking distance from point q to the nearest exit, and the route."""
+        ne = len(self.exits)
+        best, best_k = INF, None
+        for k, nd in enumerate(self.nodes):
+            if self.dist[k] == INF:
+                continue
+            d = math.hypot(q[0] - nd[0], q[1] - nd[1]) + self.dist[k]
+            if d >= best:
+                continue
+            if self.visible(q, nd, k < ne):
+                best, best_k = d, k
+        if best_k is None:
+            return INF, []
+        pts = [tuple(q)]
+        k = best_k
+        while k >= 0:
+            pts.append(self.nodes[k])
+            k = self.parent[k] if k >= ne else -1
+        return best, pts
+
+
+def _inset_corners(poly, d):
+    """Room corners moved a little toward the inside of the room."""
+    out = []
+    n = len(poly)
+    for i in range(n):
+        p, a, b = poly[i], poly[i - 1], poly[(i + 1) % n]
+        ux, uy = a[0] - p[0], a[1] - p[1]
+        vx, vy = b[0] - p[0], b[1] - p[1]
+        lu, lv = math.hypot(ux, uy), math.hypot(vx, vy)
+        if lu < 1e-9 or lv < 1e-9:
+            continue
+        bx, by = ux / lu + vx / lv, uy / lu + vy / lv
+        lb = math.hypot(bx, by)
+        if lb < 1e-9:
+            continue
+        for s in (1, -1):
+            c = (p[0] + s * d * bx / lb, p[1] + s * d * by / lb)
+            if point_in_polygon(c[0], c[1], poly):
+                out.append(c)
+                break
+    return out
+
+
+def analyse(floor, walls, exits, cell_size, limit, rooms=(), top_k=5):
+    """Grid heat map plus exact distances for rooms and the longest route.
+
+    Returns (grid_result, room_rows, worst_distance, worst_path_points).
+    The grid gives the colours. The exact check runs on candidate points:
+    every room corner (slightly inset) and the farthest few grid cells of each
+    room and of the whole floor.
+    """
+    res = solve(floor, walls, exits, cell_size)
+    vg = VisibilityGraph(floor, walls, exits, offset=min(0.1, cell_size * 0.25))
+    res.graph = vg
+    inset = max(cell_size * 0.4, 0.15)
+
+    def far_cells(keys):
+        ks = [k for k in keys if res.distance[k] != INF]
+        ks.sort(key=lambda k: -res.distance[k])
+        return [(res.cells[k][2], res.cells[k][3]) for k in ks[:top_k]]
+
+    worst_d, worst_pts = -1.0, []
+
+    def consider(points):
+        nonlocal worst_d, worst_pts
+        local = -1.0
+        for q in points:
+            d, pts = vg.query(q)
+            if d == INF:
+                continue
+            local = max(local, d)
+            if d > worst_d:
+                worst_d, worst_pts = d, pts
+        return local
+
+    rows = []
+    for name, poly in rooms:
+        keys = [k for k, c in enumerate(res.cells) if point_in_polygon(c[2], c[3], poly)]
+        unreachable = sum(1 for k in keys if res.distance[k] == INF)
+        exact = consider(_inset_corners(poly, inset) + far_cells(keys))
+        max_d = exact if exact >= 0 else INF
+        if not keys:
+            status = "NO CELLS"
+        elif unreachable:
+            status = "FAIL (no route)"
+        elif max_d > limit:
+            status = "FAIL"
+        else:
+            status = "PASS"
+        rows.append({"room": name, "cells": len(keys), "max_distance": max_d,
+                     "unreachable": unreachable, "status": status})
+
+    consider(_inset_corners(floor, inset) + far_cells(range(len(res.cells))))
+    if worst_d < 0:
+        worst_d = None
+    return res, rows, worst_d, worst_pts
+
+
 def distance_colour(d, limit):
     """RGB for a distance: green -> yellow -> orange under the limit, red over, grey if no route."""
     if d == INF:
@@ -311,7 +505,14 @@ def _run_component(Floor, Walls, Exits, Rooms, RoomNames, CellSize, Limit, CsvPa
             walls.extend(_curve_segments(c))
     exits = [(p.X, p.Y) for p in (Exits or []) if p is not None]
 
-    res = solve(floor, walls, exits, cell)
+    rooms = []
+    for n, c in enumerate(Rooms or []):
+        if c is None:
+            continue
+        name = RoomNames[n] if RoomNames and n < len(RoomNames) and RoomNames[n] else "Room %d" % (n + 1)
+        rooms.append((name, _curve_points(c)))
+
+    res, rows, max_d, pts = analyse(floor, walls, exits, cell, limit, rooms)
 
     # Coloured mesh, one square per cell
     mesh = rg.Mesh()
@@ -327,26 +528,16 @@ def _run_component(Floor, Walls, Exits, Rooms, RoomNames, CellSize, Limit, CsvPa
             mesh.VertexColors.Add(col)
 
     reach = [d for d in res.distance if d != INF]
-    max_d = max(reach) if reach else None
     over = sum(1 for d in reach if d > limit)
     no_route = len(res.distance) - len(reach)
 
-    wk = worst_cell(res)
-    pts = escape_path(res, wk)
     path = rg.Polyline([rg.Point3d(x, y, z) for x, y in pts]).ToPolylineCurve() if len(pts) > 1 else None
 
-    rooms = []
-    for n, c in enumerate(Rooms or []):
-        if c is None:
-            continue
-        name = RoomNames[n] if RoomNames and n < len(RoomNames) and RoomNames[n] else "Room %d" % (n + 1)
-        rooms.append((name, _curve_points(c)))
-    rows = room_report(res, rooms, limit)
-
     report = ["Cells: %d (cell %.2f)" % (len(res.cells), cell),
-              "Longest escape: %s" % ("%.1f" % max_d if max_d is not None else "no route"),
+              "Corner nodes: %d" % (len(res.graph.nodes) - len(exits)),
+              "Longest escape (exact): %s" % ("%.1f" % max_d if max_d is not None else "no route"),
               "Limit: %.1f" % limit,
-              "Cells over limit: %d" % over,
+              "Grid cells over limit: %d" % over,
               "Cells with no route: %d" % no_route]
     for r in rows:
         md = "no route" if r["max_distance"] == INF else "%.1f" % r["max_distance"]
@@ -358,7 +549,8 @@ def _run_component(Floor, Walls, Exits, Rooms, RoomNames, CellSize, Limit, CsvPa
 
     distances = [(-1.0 if d == INF else d) for d in res.distance]
     centres = [rg.Point3d(c[2], c[3], z) for c in res.cells]
-    passed = (over == 0 and no_route == 0)
+    passed = (no_route == 0 and max_d is not None and max_d <= limit and
+              all(r["status"] == "PASS" for r in rows))
     return mesh, path, max_d, passed, report, distances, centres
 
 
