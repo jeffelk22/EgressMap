@@ -1,14 +1,14 @@
 # Setting up the EgressMap component in Grasshopper
 
-Tested logic: the distance engine is covered by `tests/test_core.py` (13 tests, plain Python).
+Tested logic: the distance engine is covered by `tests/test_core.py` (19 tests, plain Python).
 The Rhino/Grasshopper part has **not** been run in Rhino yet. Check it with the steps below.
 
 ## 1. Draw a plan (or use the demo)
 - Quick start: in Rhino 8 run `ScriptEditor`, open `examples/make_demo_plan.py`, and run it.
   It draws a 40 x 20 m office (corridor, 10 rooms, two exits) on the layers below.
-  The longest exact escape is about 29.2 m (middle north room), so at a 30 m limit everything
-  just passes. Set the limit to 25 m to show the two middle rooms failing.
-  Nice demo point: the grid alone says about 30.6 m (fail), the exact check says 29.2 m (pass).
+  With both exits, every room reaches 2 exits, so CTE office allows 50 m: all rooms pass
+  (longest exact escape about 29.2 m). Delete or disconnect the east exit point: every room
+  now reaches only 1 exit, the limit drops to 25 m and the six eastern rooms fail.
 - Your own plan, on the XY plane:
   - `EM_Floor`: one closed curve, the floor outline
   - `EM_Walls`: wall curves (lines or polylines). **Leave a gap where a door is.**
@@ -28,7 +28,10 @@ The Rhino/Grasshopper part has **not** been run in Rhino yet. Check it with the 
 | `Rooms` | List | Curve | room curves (optional) |
 | `RoomNames` | List | str | room names (optional) |
 | `CellSize` | Item | float | slider, 0.25 to 1.0, default 0.5 |
-| `Limit` | Item | float | slider, e.g. 30 (set from your local code) |
+| `Code` | Item | str | panel: `CTE` (default) or `IBC` |
+| `Use` | Item | str | panel: e.g. `office` (see table below) |
+| `Sprinklered` | Item | bool | Boolean Toggle, default False |
+| `LimitOverride` | Item | float | optional; a number in metres replaces the code limits |
 | `CsvPath` | Item | str | panel with a file path (optional) |
 
 4. Set these **outputs**:
@@ -51,10 +54,29 @@ The Rhino/Grasshopper part has **not** been run in Rhino yet. Check it with the 
 - [ ] `Map` lines up with the plan (it is drawn at the floor curve's height).
 - [ ] Mesh colours show (if the mesh is white, set the preview to show vertex colours or use a Custom Preview).
 - [ ] Moving a wall or an exit updates the map within a second or two.
-- [ ] Demo plan: all rooms PASS at 30 m; at 25 m the two middle rooms (16 to 24 m) FAIL.
+- [ ] Demo plan, CTE office: all rooms PASS with both exits; with the east exit removed, S16 to N32 FAIL at 25 m.
+- [ ] Toggling `Sprinklered` changes the limits in `Report` (CTE 25 -> 31.25 m, 50 -> 62.5 m).
+- [ ] A wrong `Code` or `Use` shows a clear error listing the valid options.
 - [ ] `WorstPath` runs through the door gaps and bends at the door edges, not through walls.
 - [ ] `Report` shows a sensible number of corner nodes (about 30 on the demo).
 - [ ] `CsvPath` writes a file you can open in Excel.
+
+## Code, use and limits
+The limit for each room depends on how many exits it can reach (through the walkable floor):
+one exit uses the single-exit limit, two or more use the multi-exit limit.
+Values are **indicative** (see README for sources); always check the current code text.
+
+| Code | `Use` | 1 exit | 2+ exits | Sprinklered |
+|---|---|---|---|---|
+| CTE | `general` / `office` / `retail` | 25 m | 50 m | +25% |
+| CTE | `residential` / `housing` / `hotel` (people sleep) | 25 m | 35 m | +25% |
+| CTE | `school` (infant / primary) | 25 m | 35 m | +25% |
+| CTE | `hospital` (wards) | not permitted | 35 m | +25% |
+| CTE | `parking` | 35 m | 50 m | +25% |
+| IBC | `business` / `office` | 22.9 m (75 ft) | 61.0 m (200 ft) | 30.5 m / 91.4 m |
+| IBC | `assembly`, `educational`, `mercantile` | 22.9 m | 61.0 m | 22.9 m / 76.2 m |
+| IBC | `residential` (R-2) | not permitted | 61.0 m | 38.1 m / 76.2 m |
+| IBC | `factory` (F-1) | 22.9 m | 61.0 m | 30.5 m / 76.2 m |
 
 ## How distances are calculated
 - **Heat map (colours)**: an 8-direction grid. Fast, but it can read up to about 8% long.
@@ -65,6 +87,8 @@ The Rhino/Grasshopper part has **not** been run in Rhino yet. Check it with the 
   and of the whole floor.
 
 ## Notes and limits
+- Not checked: CTE's extra rule that the route to the point where two alternative routes start
+  must not exceed the single-exit length; IBC occupant load limits; stairs and door widths.
 - Colours come from the grid, so a cell can look red while the exact room check passes. The
   report and `Pass` use the exact numbers.
 - The exact check tests candidate points, not every point; the farthest spot is almost always a

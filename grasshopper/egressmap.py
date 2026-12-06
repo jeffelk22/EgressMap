@@ -153,6 +153,8 @@ def solve(floor, walls, exits, cell_size, exit_reach=1.5):
             neighbours[m].append((k, d))
 
     # 4. Multi-source Dijkstra starting from every exit at once
+    res.neighbours = neighbours
+    res.exit_links = [[] for _ in exits]
     res.distance = [INF] * n
     res.parent = [-2] * n
     res.exit_of = [None] * n
@@ -176,6 +178,7 @@ def solve(floor, walls, exits, cell_size, exit_reach=1.5):
                 near = (cx + (ex - cx) * t, cy + (ey - cy) * t)
                 if blocked((cx, cy), near, [(i, j), (ei, ej)]):
                     continue
+                res.exit_links[e_idx].append(k)
                 if d < res.distance[k]:
                     res.distance[k] = d
                     res.parent[k] = -1
@@ -193,6 +196,20 @@ def solve(floor, walls, exits, cell_size, exit_reach=1.5):
                 res.parent[m] = k
                 res.exit_of[m] = res.exit_of[k]
                 heapq.heappush(heap, (nd, m))
+
+    # how many exits each cell can reach (decides single- or multi-exit limit)
+    res.exit_count = [0] * n
+    for links in res.exit_links:
+        seen = set(links)
+        stack = list(links)
+        while stack:
+            k = stack.pop()
+            for m, _ in neighbours[k]:
+                if m not in seen:
+                    seen.add(m)
+                    stack.append(m)
+        for k in seen:
+            res.exit_count[k] += 1
     return res
 
 
@@ -238,7 +255,8 @@ def room_report(res, rooms, limit):
         else:
             status = "PASS"
         rows.append({"room": name, "cells": len(ds), "max_distance": max_d,
-                     "unreachable": unreachable, "status": status})
+                     "unreachable": unreachable, "exits": None, "limit": limit,
+                     "status": status})
     return rows
 
 
@@ -381,7 +399,120 @@ def _inset_corners(poly, d):
     return out
 
 
+# ---------------------------------------------------------------------------
+# Code-based travel distance limits (INDICATIVE, check the current code text)
+# ---------------------------------------------------------------------------
+# Each use: "single" = limit when only one exit can be reached,
+#           "multi"  = limit when two or more exits can be reached.
+# Values are (without sprinklers, with sprinklers) in metres; None = not permitted.
+# CTE: DB-SI Section SI 3, Tabla 3.1. Lengths may be increased 25% in fire
+#      sectors protected by an automatic extinguishing installation (note 1).
+# IBC: single = Table 1006.2.1 common path of egress travel (spaces with one exit;
+#      the stricter occupant load > 30 value is used without sprinklers),
+#      multi = Table 1017.2 exit access travel distance. 1 ft = 0.3048 m.
+
+FT = 0.3048
+
+CODE_LIMITS = {
+    "CTE": {
+        "name": "CTE DB-SI (Spain), SI 3 Tabla 3.1",
+        "uses": {
+            "general":     {"single": (25.0, 25.0 * 1.25), "multi": (50.0, 50.0 * 1.25)},
+            "residential": {"single": (25.0, 25.0 * 1.25), "multi": (35.0, 35.0 * 1.25)},
+            "school":      {"single": (25.0, 25.0 * 1.25), "multi": (35.0, 35.0 * 1.25)},
+            "hospital":    {"single": (None, None),        "multi": (35.0, 35.0 * 1.25)},
+            "parking":     {"single": (35.0, 35.0 * 1.25), "multi": (50.0, 50.0 * 1.25)},
+        },
+    },
+    "IBC": {
+        "name": "IBC (US), Tables 1006.2.1 and 1017.2",
+        "uses": {
+            "business":    {"single": (75 * FT, 100 * FT), "multi": (200 * FT, 300 * FT)},
+            "assembly":    {"single": (75 * FT, 75 * FT),  "multi": (200 * FT, 250 * FT)},
+            "educational": {"single": (75 * FT, 75 * FT),  "multi": (200 * FT, 250 * FT)},
+            "mercantile":  {"single": (75 * FT, 75 * FT),  "multi": (200 * FT, 250 * FT)},
+            "residential": {"single": (None, 125 * FT),    "multi": (200 * FT, 250 * FT)},
+            "factory":     {"single": (75 * FT, 100 * FT), "multi": (200 * FT, 250 * FT)},
+        },
+    },
+}
+
+# Friendly names that map to each code's own use names
+USE_ALIASES = {
+    "office":      {"CTE": "general", "IBC": "business"},
+    "general":     {"CTE": "general", "IBC": "business"},
+    "business":    {"CTE": "general", "IBC": "business"},
+    "retail":      {"CTE": "general", "IBC": "mercantile"},
+    "mercantile":  {"CTE": "general", "IBC": "mercantile"},
+    "assembly":    {"CTE": "general", "IBC": "assembly"},
+    "school":      {"CTE": "school", "IBC": "educational"},
+    "educational": {"CTE": "school", "IBC": "educational"},
+    "housing":     {"CTE": "residential", "IBC": "residential"},
+    "hotel":       {"CTE": "residential", "IBC": "residential"},
+    "residential": {"CTE": "residential", "IBC": "residential"},
+    "hospital":    {"CTE": "hospital"},
+    "parking":     {"CTE": "parking"},
+    "factory":     {"IBC": "factory"},
+}
+
+
+class LimitRule(object):
+    """Works out the travel distance limit from a code, use and sprinklers.
+
+    override > 0 replaces the code values with one fixed limit.
+    """
+
+    def __init__(self, code="CTE", use="general", sprinklered=False, override=None):
+        self.override = override if override and override > 0 else None
+        self.code = (code or "CTE").strip().upper()
+        if self.override is None and self.code not in CODE_LIMITS:
+            raise ValueError("Unknown code '%s'. Use one of: %s" % (code, ", ".join(CODE_LIMITS)))
+        self.sprinklered = bool(sprinklered)
+        u = (use or "general").strip().lower()
+        if self.override is None:
+            uses = CODE_LIMITS[self.code]["uses"]
+            if u not in uses:
+                u = USE_ALIASES.get(u, {}).get(self.code, u)
+            if u not in uses:
+                raise ValueError("Use '%s' is not in %s. Use one of: %s"
+                                 % (use, self.code, ", ".join(sorted(uses))))
+        self.use = u
+
+    def limit(self, n_exits):
+        """Limit in metres for a place that can reach n_exits exits (None = not permitted)."""
+        if self.override is not None:
+            return self.override
+        if n_exits <= 0:
+            return None
+        entry = CODE_LIMITS[self.code]["uses"][self.use]["multi" if n_exits >= 2 else "single"]
+        return entry[1 if self.sprinklered else 0]
+
+    def describe(self):
+        if self.override is not None:
+            return "Limit: manual override %.1f m" % self.override
+
+        def f(v):
+            return "not permitted" if v is None else "%.1f m" % v
+        return "%s, use '%s', %s: 1 exit %s, 2+ exits %s (indicative)" % (
+            CODE_LIMITS[self.code]["name"], self.use,
+            "sprinklered" if self.sprinklered else "no sprinklers",
+            f(self.limit(1)), f(self.limit(2)))
+
+
+def _as_rule(limit):
+    if isinstance(limit, LimitRule):
+        return limit
+    return LimitRule(override=float(limit))
+
+
+def cell_limits(res, rule):
+    """Limit for each grid cell, based on how many exits it can reach."""
+    rule = _as_rule(rule)
+    return [rule.limit(n) for n in res.exit_count]
+
+
 def analyse(floor, walls, exits, cell_size, limit, rooms=(), top_k=5):
+    # limit: a number (fixed limit) or a LimitRule (code based)
     """Grid heat map plus exact distances for rooms and the longest route.
 
     Returns (grid_result, room_rows, worst_distance, worst_path_points).
@@ -389,7 +520,10 @@ def analyse(floor, walls, exits, cell_size, limit, rooms=(), top_k=5):
     every room corner (slightly inset) and the farthest few grid cells of each
     room and of the whole floor.
     """
+    rule = _as_rule(limit)
+    rooms = list(rooms) or [("Floor", list(floor))]
     res = solve(floor, walls, exits, cell_size)
+    res.rule = rule
     vg = VisibilityGraph(floor, walls, exits, offset=min(0.1, cell_size * 0.25))
     res.graph = vg
     inset = max(cell_size * 0.4, 0.15)
@@ -419,16 +553,21 @@ def analyse(floor, walls, exits, cell_size, limit, rooms=(), top_k=5):
         unreachable = sum(1 for k in keys if res.distance[k] == INF)
         exact = consider(_inset_corners(poly, inset) + far_cells(keys))
         max_d = exact if exact >= 0 else INF
+        n_ex = max([res.exit_count[k] for k in keys] or [0])
+        room_limit = rule.limit(n_ex)
         if not keys:
             status = "NO CELLS"
         elif unreachable:
             status = "FAIL (no route)"
-        elif max_d > limit:
+        elif room_limit is None:
+            status = "FAIL (single exit not permitted)"
+        elif max_d > room_limit:
             status = "FAIL"
         else:
             status = "PASS"
         rows.append({"room": name, "cells": len(keys), "max_distance": max_d,
-                     "unreachable": unreachable, "status": status})
+                     "unreachable": unreachable, "exits": n_ex, "limit": room_limit,
+                     "status": status})
 
     consider(_inset_corners(floor, inset) + far_cells(range(len(res.cells))))
     if worst_d < 0:
@@ -440,7 +579,7 @@ def distance_colour(d, limit):
     """RGB for a distance: green -> yellow -> orange under the limit, red over, grey if no route."""
     if d == INF:
         return (150, 150, 150)
-    if d > limit:
+    if limit is None or d > limit:
         return (200, 0, 40)
     t = d / limit if limit > 0 else 1.0
     if t < 0.5:
@@ -454,10 +593,13 @@ def write_csv(path, rows):
     import csv
     with open(path, "w") as f:
         w = csv.writer(f)
-        w.writerow(["room", "cells", "max_distance", "unreachable_cells", "status"])
+        w.writerow(["room", "cells", "max_distance_m", "reachable_exits", "limit_m",
+                    "unreachable_cells", "status"])
         for r in rows:
             md = "" if r["max_distance"] == INF else round(r["max_distance"], 2)
-            w.writerow([r["room"], r["cells"], md, r["unreachable"], r["status"]])
+            lim = "" if r.get("limit") is None else round(r["limit"], 2)
+            w.writerow([r["room"], r["cells"], md, r.get("exits", ""), lim,
+                        r["unreachable"], r["status"]])
 
 
 # ---------------------------------------------------------------------------
@@ -493,9 +635,10 @@ def _curve_segments(crv):
     return [(pts[i], pts[i + 1]) for i in range(len(pts) - 1)]
 
 
-def _run_component(Floor, Walls, Exits, Rooms, RoomNames, CellSize, Limit, CsvPath):
+def _run_component(Floor, Walls, Exits, Rooms, RoomNames, CellSize, Code, Use,
+                   Sprinklered, LimitOverride, CsvPath):
     cell = CellSize if CellSize else 0.5
-    limit = Limit if Limit else 30.0
+    rule = LimitRule(Code or "CTE", Use or "general", bool(Sprinklered), LimitOverride)
     z = Floor.PointAtStart.Z
 
     floor = _curve_points(Floor)
@@ -512,7 +655,8 @@ def _run_component(Floor, Walls, Exits, Rooms, RoomNames, CellSize, Limit, CsvPa
         name = RoomNames[n] if RoomNames and n < len(RoomNames) and RoomNames[n] else "Room %d" % (n + 1)
         rooms.append((name, _curve_points(c)))
 
-    res, rows, max_d, pts = analyse(floor, walls, exits, cell, limit, rooms)
+    res, rows, max_d, pts = analyse(floor, walls, exits, cell, rule, rooms)
+    limits = cell_limits(res, rule)
 
     # Coloured mesh, one square per cell
     mesh = rg.Mesh()
@@ -522,13 +666,13 @@ def _run_component(Floor, Walls, Exits, Rooms, RoomNames, CellSize, Limit, CsvPa
         for dx, dy in ((-h, -h), (h, -h), (h, h), (-h, h)):
             mesh.Vertices.Add(cx + dx, cy + dy, z)
         mesh.Faces.AddFace(v, v + 1, v + 2, v + 3)
-        r, g, b = distance_colour(res.distance[k], limit)
+        r, g, b = distance_colour(res.distance[k], limits[k])
         col = sd.Color.FromArgb(r, g, b)
         for _ in range(4):
             mesh.VertexColors.Add(col)
 
     reach = [d for d in res.distance if d != INF]
-    over = sum(1 for d in reach if d > limit)
+    over = sum(1 for d, L in zip(res.distance, limits) if d != INF and (L is None or d > L))
     no_route = len(res.distance) - len(reach)
 
     path = rg.Polyline([rg.Point3d(x, y, z) for x, y in pts]).ToPolylineCurve() if len(pts) > 1 else None
@@ -536,12 +680,14 @@ def _run_component(Floor, Walls, Exits, Rooms, RoomNames, CellSize, Limit, CsvPa
     report = ["Cells: %d (cell %.2f)" % (len(res.cells), cell),
               "Corner nodes: %d" % (len(res.graph.nodes) - len(exits)),
               "Longest escape (exact): %s" % ("%.1f" % max_d if max_d is not None else "no route"),
-              "Limit: %.1f" % limit,
+              rule.describe(),
               "Grid cells over limit: %d" % over,
               "Cells with no route: %d" % no_route]
     for r in rows:
         md = "no route" if r["max_distance"] == INF else "%.1f" % r["max_distance"]
-        report.append("%s: max %s -> %s" % (r["room"], md, r["status"]))
+        lim = "n/a" if r["limit"] is None else "%.1f" % r["limit"]
+        report.append("%s: max %s / limit %s (%d exit%s) -> %s" % (
+            r["room"], md, lim, r["exits"], "" if r["exits"] == 1 else "s", r["status"]))
 
     if CsvPath:
         write_csv(CsvPath, rows)
@@ -549,7 +695,7 @@ def _run_component(Floor, Walls, Exits, Rooms, RoomNames, CellSize, Limit, CsvPa
 
     distances = [(-1.0 if d == INF else d) for d in res.distance]
     centres = [rg.Point3d(c[2], c[3], z) for c in res.cells]
-    passed = (no_route == 0 and max_d is not None and max_d <= limit and
+    passed = (no_route == 0 and max_d is not None and
               all(r["status"] == "PASS" for r in rows))
     return mesh, path, max_d, passed, report, distances, centres
 
@@ -558,4 +704,5 @@ if IN_RHINO and "Floor" in globals() and Floor is not None:  # noqa: F821
     _g = globals()
     Map, WorstPath, MaxDistance, Pass, Report, Distances, Points = _run_component(
         _g.get("Floor"), _g.get("Walls"), _g.get("Exits"), _g.get("Rooms"),
-        _g.get("RoomNames"), _g.get("CellSize"), _g.get("Limit"), _g.get("CsvPath"))
+        _g.get("RoomNames"), _g.get("CellSize"), _g.get("Code"), _g.get("Use"),
+        _g.get("Sprinklered"), _g.get("LimitOverride"), _g.get("CsvPath"))

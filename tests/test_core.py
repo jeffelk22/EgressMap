@@ -153,6 +153,65 @@ def test_analyse_demo_plan():
         assert r["max_distance"] <= grid_max + 0.5
 
 
+# ---- code-based limits ----
+
+def test_cte_limits_and_sprinklers():
+    r = em.LimitRule("CTE", "office", False)
+    assert r.limit(1) == 25 and r.limit(2) == 50 and r.limit(3) == 50
+    r = em.LimitRule("cte", "general", True)
+    assert abs(r.limit(1) - 31.25) < 1e-9 and abs(r.limit(2) - 62.5) < 1e-9
+    assert em.LimitRule("CTE", "hospital").limit(1) is None
+    assert em.LimitRule("CTE", "housing").limit(2) == 35
+
+
+def test_ibc_business_limits():
+    r = em.LimitRule("IBC", "office", False)
+    assert abs(r.limit(2) - 60.96) < 0.01 and abs(r.limit(1) - 22.86) < 0.01
+    r = em.LimitRule("IBC", "business", True)
+    assert abs(r.limit(2) - 91.44) < 0.01 and abs(r.limit(1) - 30.48) < 0.01
+
+
+def test_override_and_bad_input():
+    assert em.LimitRule("CTE", "general", True, 42).limit(1) == 42
+    for code, use in (("XYZ", "general"), ("IBC", "parking")):
+        try:
+            em.LimitRule(code, use)
+            assert False, "should raise"
+        except ValueError:
+            pass
+
+
+def test_exit_count_per_cell():
+    # wall splits the room in two halves, one exit in each half
+    wall = [((5, 0), (5, 10))]
+    res = em.solve(ROOM, wall, [(0, 5), (10, 5)], 0.5)
+    assert set(res.exit_count) == {1}
+    res = em.solve(ROOM, [], [(0, 5), (10, 5)], 0.5)
+    assert set(res.exit_count) == {2}
+
+
+def test_demo_plan_with_code_rules():
+    floor, walls, exits, rooms = _demo_plan()
+    # two exits reachable everywhere -> CTE 50 m -> all pass
+    rule = em.LimitRule("CTE", "office", False)
+    _, rows, worst, _ = em.analyse(floor, walls, exits, 0.5, rule, rooms)
+    assert all(r["exits"] == 2 and r["limit"] == 50 and r["status"] == "PASS" for r in rows)
+    # close the east exit -> single exit 25 m -> far rooms fail
+    _, rows, worst, _ = em.analyse(floor, walls, exits[:1], 0.5, rule, rooms)
+    status = {r["room"]: r["status"] for r in rows}
+    assert all(r["exits"] == 1 and r["limit"] == 25 for r in rows)
+    assert status["S0"] == "PASS" and status["N32"] == "FAIL"
+    # same with sprinklers: 31.25 m
+    rule = em.LimitRule("CTE", "office", True)
+    _, rows, _, _ = em.analyse(floor, walls, exits[:1], 0.5, rule, rooms)
+    assert all(abs(r["limit"] - 31.25) < 1e-9 for r in rows)
+
+
+def test_no_rooms_checks_whole_floor():
+    _, rows, _, _ = em.analyse(ROOM, [], [(0, 5)], 0.5, em.LimitRule("CTE"))
+    assert rows[0]["room"] == "Floor" and rows[0]["exits"] == 1 and rows[0]["status"] == "PASS"
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

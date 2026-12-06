@@ -28,13 +28,16 @@ _Diagram of the data flow: Rhino layers → grid heat map + corner visibility gr
 | Exits | Points | | Exit locations |
 | Rooms | Curves (optional) | | Room outlines for the report |
 | Grid size | Number (m) | 0.5 | Sampling cell size |
-| Limit | Number (m) | 30 | Maximum allowed travel distance |
+| Code | Text | CTE | Code for the limits: CTE or IBC |
+| Use | Text | general | Building use, e.g. office, residential, school |
+| Sprinklered | Boolean | False | Sprinklers raise the limits |
+| LimitOverride | Number (m) | empty | Fixed limit that replaces the code values |
 
 ## 5. Outputs
 - Heat map of travel distance
 - Cells over the limit highlighted
 - Longest escape path
-- CSV report: room, max distance, pass/fail
+- CSV report: room, max distance, reachable exits, limit, pass/fail
 
 ## 6. Step-by-step use
 1. 

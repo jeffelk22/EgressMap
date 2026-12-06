@@ -3,7 +3,7 @@
 Run in Rhino 8 with the ScriptEditor command (Python 3).
 Creates layers EM_Floor, EM_Walls, EM_Exits, EM_Rooms with a 40 x 20 m office plan:
 a corridor along y = 8..11, rooms above and below it, door gaps of 1 m, two exits.
-Longest exact escape is about 29.2 m: use a 25 m limit to see the middle rooms fail.
+With CTE office: all rooms pass with both exits; delete the east exit point to see rooms fail at 25 m.
 """
 import Rhino
 import scriptcontext as sc
