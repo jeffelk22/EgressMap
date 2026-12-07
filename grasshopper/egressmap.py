@@ -474,9 +474,11 @@ class LimitRule(object):
             if u not in uses:
                 u = USE_ALIASES.get(u, {}).get(self.code, u)
             if u not in uses:
+                valid = set(uses) | set(a for a, m in USE_ALIASES.items() if self.code in m)
                 raise ValueError("Use '%s' is not in %s. Use one of: %s"
-                                 % (use, self.code, ", ".join(sorted(uses))))
+                                 % (use, self.code, ", ".join(sorted(valid))))
         self.use = u
+        self.use_label = (use or "general").strip().lower()
 
     def limit(self, n_exits):
         """Limit in metres for a place that can reach n_exits exits (None = not permitted)."""
@@ -492,9 +494,10 @@ class LimitRule(object):
             return "Limit: manual override %.1f m" % self.override
 
         def f(v):
-            return "not permitted" if v is None else "%.1f m" % v
+            return "not permitted" if v is None else ("%.2f" % v).rstrip("0").rstrip(".") + " m"
         return "%s, use '%s', %s: 1 exit %s, 2+ exits %s (indicative)" % (
-            CODE_LIMITS[self.code]["name"], self.use,
+            CODE_LIMITS[self.code]["name"],
+            self.use if self.use_label == self.use else "%s' as '%s" % (self.use_label, self.use),
             "sprinklered" if self.sprinklered else "no sprinklers",
             f(self.limit(1)), f(self.limit(2)))
 
@@ -647,6 +650,10 @@ def _run_component(Floor, Walls, Exits, Rooms, RoomNames, CellSize, Code, Use,
         if c is not None:
             walls.extend(_curve_segments(c))
     exits = [(p.X, p.Y) for p in (Exits or []) if p is not None]
+
+    # A multiline Panel sends all names as one string: split it into lines
+    if RoomNames and len(RoomNames) == 1 and RoomNames[0] and "\n" in RoomNames[0]:
+        RoomNames = [s.strip() for s in RoomNames[0].splitlines() if s.strip()]
 
     rooms = []
     for n, c in enumerate(Rooms or []):

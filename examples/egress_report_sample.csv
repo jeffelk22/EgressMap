@@ -1,0 +1,11 @@
+room,cells,max_distance_m,reachable_exits,limit_m,unreachable_cells,status
+S0,256,12.94,2,50.0,0,PASS
+N0,288,13.64,2,50.0,0,PASS
+S8,256,20.67,2,50.0,0,PASS
+N8,288,21.5,2,50.0,0,PASS
+S16,256,28.26,2,50.0,0,PASS
+N16,288,29.15,2,50.0,0,PASS
+S24,256,20.67,2,50.0,0,PASS
+N24,288,21.5,2,50.0,0,PASS
+S32,256,12.94,2,50.0,0,PASS
+N32,288,13.64,2,50.0,0,PASS
