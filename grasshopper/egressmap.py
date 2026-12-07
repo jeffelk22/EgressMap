@@ -197,6 +197,29 @@ def solve(floor, walls, exits, cell_size, exit_reach=1.5):
                 res.exit_of[m] = res.exit_of[k]
                 heapq.heappush(heap, (nd, m))
 
+    # Unreachable pockets that are only one or two cells wide (inside thick walls,
+    # behind a railing, between a wall and the floor edge) are not rooms: mark them
+    # as slivers so they do not fail the check. A pocket counts as a real closed-off
+    # area as soon as one of its cells has all 8 neighbours linked.
+    res.sliver = [False] * n
+    seen_inf = set()
+    for k in range(n):
+        if res.distance[k] != INF or k in seen_inf:
+            continue
+        pocket = [k]
+        seen_inf.add(k)
+        stack = [k]
+        while stack:
+            a = stack.pop()
+            for m, _ in neighbours[a]:
+                if m not in seen_inf:
+                    seen_inf.add(m)
+                    pocket.append(m)
+                    stack.append(m)
+        if not any(len(neighbours[a]) >= 8 for a in pocket):
+            for a in pocket:
+                res.sliver[a] = True
+
     # how many exits each cell can reach (decides single- or multi-exit limit)
     res.exit_count = [0] * n
     for links in res.exit_links:
@@ -241,8 +264,9 @@ def room_report(res, rooms, limit):
     """rooms: list of (name, polygon). Returns list of dicts."""
     rows = []
     for name, poly in rooms:
+        sliver = getattr(res, "sliver", None) or [False] * len(res.cells)
         ds = [res.distance[k] for k, c in enumerate(res.cells)
-              if point_in_polygon(c[2], c[3], poly)]
+              if point_in_polygon(c[2], c[3], poly) and not sliver[k]]
         reach = [d for d in ds if d != INF]
         max_d = max(reach) if reach else INF
         unreachable = len(ds) - len(reach)
@@ -553,7 +577,7 @@ def analyse(floor, walls, exits, cell_size, limit, rooms=(), top_k=5):
     rows = []
     for name, poly in rooms:
         keys = [k for k, c in enumerate(res.cells) if point_in_polygon(c[2], c[3], poly)]
-        unreachable = sum(1 for k in keys if res.distance[k] == INF)
+        unreachable = sum(1 for k in keys if res.distance[k] == INF and not res.sliver[k])
         exact = consider(_inset_corners(poly, inset) + far_cells(keys))
         max_d = exact if exact >= 0 else INF
         n_ex = max([res.exit_count[k] for k in keys] or [0])
@@ -669,6 +693,8 @@ def _run_component(Floor, Walls, Exits, Rooms, RoomNames, CellSize, Code, Use,
     mesh = rg.Mesh()
     h = cell / 2.0
     for k, (i, j, cx, cy) in enumerate(res.cells):
+        if res.sliver[k]:
+            continue
         v = mesh.Vertices.Count
         for dx, dy in ((-h, -h), (h, -h), (h, h), (-h, h)):
             mesh.Vertices.Add(cx + dx, cy + dy, z)
@@ -680,7 +706,16 @@ def _run_component(Floor, Walls, Exits, Rooms, RoomNames, CellSize, Code, Use,
 
     reach = [d for d in res.distance if d != INF]
     over = sum(1 for d, L in zip(res.distance, limits) if d != INF and (L is None or d > L))
-    no_route = len(res.distance) - len(reach)
+    slivers = sum(res.sliver)
+    no_route = len(res.distance) - len(reach) - slivers
+    if rooms:
+        # with rooms, only closed-off cells inside a room fail the check
+        polys = [poly for _, poly in rooms]
+        no_route_rooms = sum(1 for k, c in enumerate(res.cells)
+                             if res.distance[k] == INF and not res.sliver[k]
+                             and any(point_in_polygon(c[2], c[3], pl) for pl in polys))
+    else:
+        no_route_rooms = no_route
 
     path = rg.Polyline([rg.Point3d(x, y, z) for x, y in pts]).ToPolylineCurve() if len(pts) > 1 else None
 
@@ -689,7 +724,8 @@ def _run_component(Floor, Walls, Exits, Rooms, RoomNames, CellSize, Code, Use,
               "Longest escape (exact): %s" % ("%.1f" % max_d if max_d is not None else "no route"),
               rule.describe(),
               "Grid cells over limit: %d" % over,
-              "Cells with no route: %d" % no_route]
+              "Cells with no route: %d (in rooms: %d; thin gaps ignored: %d)" % (
+                  no_route, no_route_rooms, slivers)]
     for r in rows:
         md = "no route" if r["max_distance"] == INF else "%.1f" % r["max_distance"]
         lim = "n/a" if r["limit"] is None else "%.1f" % r["limit"]
@@ -702,7 +738,7 @@ def _run_component(Floor, Walls, Exits, Rooms, RoomNames, CellSize, Code, Use,
 
     distances = [(-1.0 if d == INF else d) for d in res.distance]
     centres = [rg.Point3d(c[2], c[3], z) for c in res.cells]
-    passed = (no_route == 0 and max_d is not None and
+    passed = (no_route_rooms == 0 and max_d is not None and
               all(r["status"] == "PASS" for r in rows))
     return mesh, path, max_d, passed, report, distances, centres
 
