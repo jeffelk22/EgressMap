@@ -217,3 +217,26 @@ if __name__ == "__main__":
         if name.startswith("test_"):
             fn()
             print("ok", name)
+
+
+def test_thick_wall_pocket_is_ignored():
+    # a 0.5 m thick wall drawn as an outline across the room, door gap at the top:
+    # the cells inside the wall have no route but are a thin pocket, not a room
+    wall = [((4.9, 0), (4.9, 9)), ((5.4, 0), (5.4, 9)), ((4.9, 9), (5.4, 9))]
+    rooms = [("West", [(0, 0), (4.9, 0), (4.9, 10), (0, 10)]),
+             ("East", [(5.4, 0), (10, 0), (10, 10), (5.4, 10)]),
+             ("Whole", ROOM)]
+    res, rows, worst, pts = em.analyse(ROOM, wall, [(0, 5)], 0.25, 50.0, rooms)
+    inside_wall = [k for k, c in enumerate(res.cells) if 4.9 < c[2] < 5.4 and c[3] < 9]
+    assert inside_wall and all(res.distance[k] == em.INF for k in inside_wall)
+    assert all(res.sliver[k] for k in inside_wall)
+    assert all(r["status"] == "PASS" for r in rows), rows
+
+
+def test_closed_room_still_fails():
+    # a 3 x 3 m room with no door must still fail, it is not a thin pocket
+    box = [((6, 6), (9, 6)), ((9, 6), (9, 9)), ((9, 9), (6, 9)), ((6, 9), (6, 6))]
+    rooms = [("Closed", [(6, 6), (9, 6), (9, 9), (6, 9)])]
+    res, rows, worst, pts = em.analyse(ROOM, box, [(0, 5)], 0.5, 50.0, rooms)
+    assert rows[0]["status"] == "FAIL (no route)"
+    assert rows[0]["unreachable"] > 0

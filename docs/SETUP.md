@@ -54,7 +54,7 @@ Tested logic: the distance engine is covered by `tests/test_core.py` (19 tests, 
 | `Map` | coloured mesh: green (close) to orange (near limit), red = over limit, grey = no route |
 | `WorstPath` | exact polyline of the longest escape route (bends at wall corners) |
 | `MaxDistance` | longest exact escape distance |
-| `Pass` | True if every room passes, the longest exact route is within the limit and every cell has a route |
+| `Pass` | True if every room passes, the longest exact route is within the limit and no room has closed-off cells |
 | `Report` | text lines; connect a Panel |
 | `Distances` | distance per cell (-1 = no route) |
 | `Points` | cell centre points |
@@ -100,6 +100,17 @@ Values are **indicative** (see README for sources); always check the current cod
   and of the whole floor.
 
 ## Notes and limits
+- Thin pockets with no route (inside thick walls drawn as outlines, behind a railing, a
+  sliver between a wall and the floor edge) are ignored: they are not drawn and do not fail
+  `Pass`. A closed-off area that is wider than about two cells still fails. With `Rooms`
+  connected, `Pass` only looks at cells inside the rooms (shafts and lifts outside the rooms
+  do not fail it). The report lists how many cells were ignored.
+- Speed: the exact check compares every pair of wall corners. A real flat floor (TU Wien
+  model, `examples/tuwien_og1`) with ~300 corners runs in 1.5 s; adding window frames and
+  railings (~670 corners) takes 13 s. Feed walls, not every frame and mullion.
+- From IFC: cut the plan below the window sills (0.5 m) so windows stay closed and doors open,
+  and include walls from all storeys (multi-storey facade walls belong to another storey).
+  See `tools/`.
 - Use a **Panel with Multiline Data off** for `RoomNames`, one name per line. (If it is on,
   the component now splits the single text into lines itself.)
 - The `Points` output previews every cell centre as a cross and hides the heat map.
