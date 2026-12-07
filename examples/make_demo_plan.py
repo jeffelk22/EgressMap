@@ -10,6 +10,9 @@ import scriptcontext as sc
 import System.Drawing as sd
 
 doc = sc.doc
+# The plan is drawn in metres: switch the model to metres (no scaling) if it uses other units
+if doc.ModelUnitSystem != Rhino.UnitSystem.Meters:
+    doc.ModelUnitSystem = Rhino.UnitSystem.Meters
 
 
 def layer(name, color):

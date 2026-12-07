@@ -1,7 +1,20 @@
 # Setting up the EgressMap component in Grasshopper
 
 Tested logic: the distance engine is covered by `tests/test_core.py` (19 tests, plain Python).
-The Rhino/Grasshopper part has **not** been run in Rhino yet. Check it with the steps below.
+
+**Tested in Rhino 8 + Grasshopper (Windows, 7 Dec 2026)** on the demo plan, CTE office, no sprinklers:
+- Both exits: all 10 rooms PASS at 50 m, longest exact escape 29.1 m, 30 corner nodes, 3200 cells.
+- East exit removed: limit drops to 25 m, S16, N16, S24, N24, S32 and N32 FAIL (longest 45.5 m).
+- West exit only and sprinklered: limits 31.25 m / 62.5 m, S24 to N32 still FAIL.
+- A wrong `Use` shows an error listing the valid names; `CsvPath` writes the CSV.
+- Screenshots: `docs/screenshots/`.
+
+## Quickest way: open the ready-made files
+1. Open `examples/egressmap_demo.3dm` in Rhino 8.
+2. Run `Grasshopper` and open `grasshopper/egressmap_demo.gh`.
+   The Floor, Walls, Exit W, Exit E and Rooms params reference the objects in that .3dm,
+   so the heat map appears straight away. To test one exit, disconnect the `Exit E` wire.
+   Set `CsvPath` to a folder on your own computer.
 
 ## 1. Draw a plan (or use the demo)
 - Quick start: in Rhino 8 run `ScriptEditor`, open `examples/make_demo_plan.py`, and run it.
@@ -87,6 +100,14 @@ Values are **indicative** (see README for sources); always check the current cod
   and of the whole floor.
 
 ## Notes and limits
+- Use a **Panel with Multiline Data off** for `RoomNames`, one name per line. (If it is on,
+  the component now splits the single text into lines itself.)
+- The `Points` output previews every cell centre as a cross and hides the heat map.
+  The demo .gh leaves that output off; add it back only when you need the points.
+- Turn off Grasshopper's *Preview Mesh Edges* (Display menu, Ctrl+M) so the heat map
+  looks smooth; with it on you see a grid of cell edges. This is a Grasshopper setting,
+  not saved in the .gh file.
+- The model must be in metres. `make_demo_plan.py` switches the model to metres.
 - Not checked: CTE's extra rule that the route to the point where two alternative routes start
   must not exceed the single-exit length; IBC occupant load limits; stairs and door widths.
 - Colours come from the grid, so a cell can look red while the exact room check passes. The
