@@ -52,4 +52,4 @@ _Screenshots of 2 or 3 test plans and results._
 - 
 
 ## 9. Video
-_Link to the demo video._
+The screen recording, sped up twice, is at the top of the [README](../README.md#in-rhino) as `docs/images/tour.gif`.

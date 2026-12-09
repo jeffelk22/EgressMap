@@ -1,0 +1,109 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 470' width='1200' height='470' role='img' aria-labelledby='t d' font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">
+<title id='t'>How far off the straight line and the grid are from the exact walk</title><desc id='d'>Two rows of dots, one per room. Straight line to the nearest exit: every dot left of zero, from -11.1 m to -0.1 m, so it always says a room is closer than it is. Grid in eight directions: every dot just right of zero, from +0.2 m to +1.6 m, so it always errs on the safe side.</desc>
+<style>@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<rect width='1200' height='470' rx='14' fill='#0D1117'/>
+<text x='40' y='52' font-size='26' font-weight='800' fill='#E6EDF3' letter-spacing='-0.4' text-anchor='start'>How far off is each way of measuring?</text>
+<text x='40' y='80' font-size='15' font-weight='500' fill='#B4BEC8' letter-spacing='0' text-anchor='start'>The longest walk in each room, 38 in all (the demo office with two exits and with one, and the Vienna floor), against the exact route</text>
+<path d='M300.0 110V372' stroke='#30363D' stroke-width='1'/>
+<text x='300.0' y='394' font-size='13' font-weight='600' fill='#8B949E' letter-spacing='0' text-anchor='middle'>−12 m</text>
+<path d='M421.4 110V372' stroke='#30363D' stroke-width='1'/>
+<text x='421.42857142857144' y='394' font-size='13' font-weight='600' fill='#8B949E' letter-spacing='0' text-anchor='middle'>−10 m</text>
+<path d='M542.9 110V372' stroke='#30363D' stroke-width='1'/>
+<text x='542.8571428571429' y='394' font-size='13' font-weight='600' fill='#8B949E' letter-spacing='0' text-anchor='middle'>−8 m</text>
+<path d='M664.3 110V372' stroke='#30363D' stroke-width='1'/>
+<text x='664.2857142857142' y='394' font-size='13' font-weight='600' fill='#8B949E' letter-spacing='0' text-anchor='middle'>−6 m</text>
+<path d='M785.7 110V372' stroke='#30363D' stroke-width='1'/>
+<text x='785.7142857142857' y='394' font-size='13' font-weight='600' fill='#8B949E' letter-spacing='0' text-anchor='middle'>−4 m</text>
+<path d='M907.1 110V372' stroke='#30363D' stroke-width='1'/>
+<text x='907.1428571428571' y='394' font-size='13' font-weight='600' fill='#8B949E' letter-spacing='0' text-anchor='middle'>−2 m</text>
+<path d='M1028.6 110V372' stroke='#30363D' stroke-width='1'/>
+<text x='1028.5714285714284' y='394' font-size='13' font-weight='600' fill='#8B949E' letter-spacing='0' text-anchor='middle'>0</text>
+<path d='M1150.0 110V372' stroke='#30363D' stroke-width='1'/>
+<text x='1150.0' y='394' font-size='13' font-weight='600' fill='#8B949E' letter-spacing='0' text-anchor='middle'>+2 m</text>
+<path d='M1028.6 104V376' stroke='#E6EDF3' stroke-width='2.4'/>
+<text x='1036.5714285714284' y='122' font-size='13' font-weight='700' fill='#E6EDF3' letter-spacing='0.2' text-anchor='start'>exact route</text>
+<text x='40' y='186' font-size='20' font-weight='800' fill='#E6EDF3' letter-spacing='-0.2' text-anchor='start'>Straight line</text>
+<text x='40' y='210' font-size='14' font-weight='500' fill='#B4BEC8' letter-spacing='0' text-anchor='start'>to the nearest exit</text>
+<circle cx='355.0' cy='174.0' r='6.5' fill='#E8771E' fill-opacity='.78'/>
+<circle cx='464.4' cy='186.8' r='6.5' fill='#E8771E' fill-opacity='.78'/>
+<circle cx='486.6' cy='199.6' r='6.5' fill='#E8771E' fill-opacity='.78'/>
+<circle cx='602.8' cy='177.2' r='6.5' fill='#E8771E' fill-opacity='.78'/>
+<circle cx='643.2' cy='190.0' r='6.5' fill='#E8771E' fill-opacity='.78'/>
+<circle cx='646.0' cy='202.8' r='6.5' fill='#E8771E' fill-opacity='.78'/>
+<circle cx='660.0' cy='180.4' r='6.5' fill='#E8771E' fill-opacity='.78'/>
+<circle cx='743.8' cy='193.2' r='6.5' fill='#E8771E' fill-opacity='.78'/>
+<circle cx='757.6' cy='206.0' r='6.5' fill='#E8771E' fill-opacity='.78'/>
+<circle cx='775.4' cy='183.6' r='6.5' fill='#E8771E' fill-opacity='.78'/>
+<circle cx='803.2' cy='196.4' r='6.5' fill='#E8771E' fill-opacity='.78'/>
+<circle cx='804.0' cy='174.0' r='6.5' fill='#E8771E' fill-opacity='.78'/>
+<circle cx='818.9' cy='186.8' r='6.5' fill='#E8771E' fill-opacity='.78'/>
+<circle cx='844.2' cy='199.6' r='6.5' fill='#E8771E' fill-opacity='.78'/>
+<circle cx='856.2' cy='177.2' r='6.5' fill='#E8771E' fill-opacity='.78'/>
+<circle cx='856.2' cy='190.0' r='6.5' fill='#E8771E' fill-opacity='.78'/>
+<circle cx='856.2' cy='202.8' r='6.5' fill='#E8771E' fill-opacity='.78'/>
+<circle cx='890.4' cy='180.4' r='6.5' fill='#E8771E' fill-opacity='.78'/>
+<circle cx='890.4' cy='193.2' r='6.5' fill='#E8771E' fill-opacity='.78'/>
+<circle cx='890.4' cy='206.0' r='6.5' fill='#E8771E' fill-opacity='.78'/>
+<circle cx='891.6' cy='183.6' r='6.5' fill='#E8771E' fill-opacity='.78'/>
+<circle cx='894.3' cy='196.4' r='6.5' fill='#E8771E' fill-opacity='.78'/>
+<circle cx='906.5' cy='174.0' r='6.5' fill='#E8771E' fill-opacity='.78'/>
+<circle cx='953.2' cy='186.8' r='6.5' fill='#E8771E' fill-opacity='.78'/>
+<circle cx='968.6' cy='199.6' r='6.5' fill='#E8771E' fill-opacity='.78'/>
+<circle cx='968.6' cy='177.2' r='6.5' fill='#E8771E' fill-opacity='.78'/>
+<circle cx='968.6' cy='190.0' r='6.5' fill='#E8771E' fill-opacity='.78'/>
+<circle cx='974.8' cy='202.8' r='6.5' fill='#E8771E' fill-opacity='.78'/>
+<circle cx='980.0' cy='180.4' r='6.5' fill='#E8771E' fill-opacity='.78'/>
+<circle cx='987.2' cy='193.2' r='6.5' fill='#E8771E' fill-opacity='.78'/>
+<circle cx='987.2' cy='206.0' r='6.5' fill='#E8771E' fill-opacity='.78'/>
+<circle cx='987.2' cy='183.6' r='6.5' fill='#E8771E' fill-opacity='.78'/>
+<circle cx='995.6' cy='196.4' r='6.5' fill='#E8771E' fill-opacity='.78'/>
+<circle cx='1001.7' cy='174.0' r='6.5' fill='#E8771E' fill-opacity='.78'/>
+<circle cx='1009.4' cy='186.8' r='6.5' fill='#E8771E' fill-opacity='.78'/>
+<circle cx='1017.1' cy='199.6' r='6.5' fill='#E8771E' fill-opacity='.78'/>
+<circle cx='1019.5' cy='177.2' r='6.5' fill='#E8771E' fill-opacity='.78'/>
+<circle cx='1025.0' cy='190.0' r='6.5' fill='#E8771E' fill-opacity='.78'/>
+<text x='300' y='234' font-size='14' font-weight='600' fill='#B4BEC8' letter-spacing='0' text-anchor='start'>always short · median −2.3 m · worst −11.1 m, a room in Vienna</text>
+<text x='40' y='296' font-size='20' font-weight='800' fill='#E6EDF3' letter-spacing='-0.2' text-anchor='start'>Grid</text>
+<text x='40' y='320' font-size='14' font-weight='500' fill='#B4BEC8' letter-spacing='0' text-anchor='start'>8 directions</text>
+<circle cx='1037.8' cy='284.0' r='6.5' fill='#8C7CF0' fill-opacity='.78'/>
+<circle cx='1041.5' cy='296.8' r='6.5' fill='#8C7CF0' fill-opacity='.78'/>
+<circle cx='1046.5' cy='309.6' r='6.5' fill='#8C7CF0' fill-opacity='.78'/>
+<circle cx='1052.2' cy='287.2' r='6.5' fill='#8C7CF0' fill-opacity='.78'/>
+<circle cx='1058.3' cy='300.0' r='6.5' fill='#8C7CF0' fill-opacity='.78'/>
+<circle cx='1059.0' cy='312.8' r='6.5' fill='#8C7CF0' fill-opacity='.78'/>
+<circle cx='1065.3' cy='290.4' r='6.5' fill='#8C7CF0' fill-opacity='.78'/>
+<circle cx='1070.9' cy='303.2' r='6.5' fill='#8C7CF0' fill-opacity='.78'/>
+<circle cx='1073.7' cy='316.0' r='6.5' fill='#8C7CF0' fill-opacity='.78'/>
+<circle cx='1074.1' cy='293.6' r='6.5' fill='#8C7CF0' fill-opacity='.78'/>
+<circle cx='1075.8' cy='306.4' r='6.5' fill='#8C7CF0' fill-opacity='.78'/>
+<circle cx='1078.6' cy='284.0' r='6.5' fill='#8C7CF0' fill-opacity='.78'/>
+<circle cx='1081.0' cy='296.8' r='6.5' fill='#8C7CF0' fill-opacity='.78'/>
+<circle cx='1082.7' cy='309.6' r='6.5' fill='#8C7CF0' fill-opacity='.78'/>
+<circle cx='1083.0' cy='287.2' r='6.5' fill='#8C7CF0' fill-opacity='.78'/>
+<circle cx='1084.1' cy='300.0' r='6.5' fill='#8C7CF0' fill-opacity='.78'/>
+<circle cx='1087.2' cy='312.8' r='6.5' fill='#8C7CF0' fill-opacity='.78'/>
+<circle cx='1094.6' cy='290.4' r='6.5' fill='#8C7CF0' fill-opacity='.78'/>
+<circle cx='1094.6' cy='303.2' r='6.5' fill='#8C7CF0' fill-opacity='.78'/>
+<circle cx='1094.6' cy='316.0' r='6.5' fill='#8C7CF0' fill-opacity='.78'/>
+<circle cx='1100.3' cy='293.6' r='6.5' fill='#8C7CF0' fill-opacity='.78'/>
+<circle cx='1100.3' cy='306.4' r='6.5' fill='#8C7CF0' fill-opacity='.78'/>
+<circle cx='1100.3' cy='284.0' r='6.5' fill='#8C7CF0' fill-opacity='.78'/>
+<circle cx='1108.3' cy='296.8' r='6.5' fill='#8C7CF0' fill-opacity='.78'/>
+<circle cx='1109.0' cy='309.6' r='6.5' fill='#8C7CF0' fill-opacity='.78'/>
+<circle cx='1109.0' cy='287.2' r='6.5' fill='#8C7CF0' fill-opacity='.78'/>
+<circle cx='1109.0' cy='300.0' r='6.5' fill='#8C7CF0' fill-opacity='.78'/>
+<circle cx='1110.7' cy='312.8' r='6.5' fill='#8C7CF0' fill-opacity='.78'/>
+<circle cx='1111.1' cy='290.4' r='6.5' fill='#8C7CF0' fill-opacity='.78'/>
+<circle cx='1111.1' cy='303.2' r='6.5' fill='#8C7CF0' fill-opacity='.78'/>
+<circle cx='1111.1' cy='316.0' r='6.5' fill='#8C7CF0' fill-opacity='.78'/>
+<circle cx='1111.4' cy='293.6' r='6.5' fill='#8C7CF0' fill-opacity='.78'/>
+<circle cx='1111.8' cy='306.4' r='6.5' fill='#8C7CF0' fill-opacity='.78'/>
+<circle cx='1114.3' cy='284.0' r='6.5' fill='#8C7CF0' fill-opacity='.78'/>
+<circle cx='1115.7' cy='296.8' r='6.5' fill='#8C7CF0' fill-opacity='.78'/>
+<circle cx='1116.4' cy='309.6' r='6.5' fill='#8C7CF0' fill-opacity='.78'/>
+<circle cx='1117.5' cy='287.2' r='6.5' fill='#8C7CF0' fill-opacity='.78'/>
+<circle cx='1123.1' cy='300.0' r='6.5' fill='#8C7CF0' fill-opacity='.78'/>
+<text x='1014.5714285714284' y='344' font-size='14' font-weight='600' fill='#B4BEC8' letter-spacing='0' text-anchor='end'>always long · median +1.1 m · worst +1.6 m</text>
+<text x='40' y='432' font-size='13' font-weight='500' fill='#8B949E' letter-spacing='0' text-anchor='start'>Every walkable cell 5 m or more from an exit, 9,740 cells: the grid is +5.5 % long at the median and within +11.1 % for 95 % of them; the straight line is −12.3 % at the median.</text>
+<text x='40' y='452' font-size='13' font-weight='500' fill='#8B949E' letter-spacing='0' text-anchor='start'>EgressMap colours the map from the grid and takes every pass or fail from the exact route.</text>
+</svg>

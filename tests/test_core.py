@@ -212,13 +212,6 @@ def test_no_rooms_checks_whole_floor():
     assert rows[0]["room"] == "Floor" and rows[0]["exits"] == 1 and rows[0]["status"] == "PASS"
 
 
-if __name__ == "__main__":
-    for name, fn in list(globals().items()):
-        if name.startswith("test_"):
-            fn()
-            print("ok", name)
-
-
 def test_thick_wall_pocket_is_ignored():
     # a 0.5 m thick wall drawn as an outline across the room, door gap at the top:
     # the cells inside the wall have no route but are a thin pocket, not a room
@@ -240,3 +233,10 @@ def test_closed_room_still_fails():
     res, rows, worst, pts = em.analyse(ROOM, box, [(0, 5)], 0.5, 50.0, rooms)
     assert rows[0]["status"] == "FAIL (no route)"
     assert rows[0]["unreachable"] > 0
+
+
+if __name__ == "__main__":
+    for name, fn in list(globals().items()):
+        if name.startswith("test_"):
+            fn()
+            print("ok", name)
