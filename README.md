@@ -204,6 +204,11 @@ With your own plan:
 3. Set the cell size, `Code` (CTE or IBC), `Use` (for example office) and `Sprinklered`.
 4. Move walls or exits in Rhino and watch the map update.
 
+**Or run it through Hops:** start `python hops/egressmap_hops.py` and point a Grasshopper
+Hops component at `http://localhost:5000/egressmap`. The solve then runs in a separate
+CPython process with the same inputs and outputs and the same results. Setup and the reasons in
+[docs/HOPS.md](docs/HOPS.md).
+
 From an IFC model (Revit exports one), the scripts in [`tools/`](tools/) cut one storey and turn it into a .3dm on the `EM_` layers, as we did for the Vienna floor.
 
 To redraw the images and the benchmarks of this README: `pip install rhino3dm`, then `python docs/images/make_media.py`. The recording, `tour.gif`, is cut from our screen capture.
@@ -228,6 +233,7 @@ To redraw the images and the benchmarks of this README: `pip install rhino3dm`, 
 | Path | What it holds |
 |---|---|
 | `grasshopper/egressmap.py` | the engine and the Grasshopper Python 3 component, in one file |
+| `hops/egressmap_hops.py` | the same engine as a Hops server (ghhops-server), see [docs/HOPS.md](docs/HOPS.md) |
 | `grasshopper/egressmap_demo.gh` | the component wired to the demo plan |
 | `examples/egressmap_demo.3dm`, `examples/make_demo_plan.py` | the 40 × 20 m demo office, ready made or drawn by a script |
 | `examples/egress_report_sample.csv` | a sample room report |
