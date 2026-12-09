@@ -1,0 +1,191 @@
+{
+ "demo": {
+  "both_exits": {
+   "worst_exact": 29.149613240366513,
+   "worst_grid": 30.613961030678915,
+   "fails": [],
+   "limit": 50
+  },
+  "east_removed": {
+   "worst_exact": 45.45097237742844,
+   "worst_grid": 46.82106781186546,
+   "fails": [
+    "S16",
+    "N16",
+    "S24",
+    "N24",
+    "S32",
+    "N32"
+   ],
+   "limit": 25
+  },
+  "cells": 3200,
+  "corners": 30
+ },
+ "tuwien": {
+  "worst_exact": 19.414036539302067,
+  "rooms": 18,
+  "passed": 18,
+  "cells": 4553,
+  "corners": 296,
+  "python_s": 0.78
+ },
+ "accuracy": {
+  "rooms": 38,
+  "line_median_m": -2.2762628897201473,
+  "line_worst_m": -11.09443493679354,
+  "line_worst_room": "Bad 2",
+  "line_worst_plan": "Vienna floor OG1",
+  "grid_median_m": 1.087088618720074,
+  "grid_worst_m": 1.5571195282739652,
+  "grid_median_pct": 5.627676325719055,
+  "grid_worst_pct": 8.659860945962095,
+  "cells": 9740,
+  "cells_grid_median_pct": 5.477191163641926,
+  "cells_grid_p95_pct": 11.060611350611804,
+  "cells_line_median_pct": -12.274330321459203
+ },
+ "speed": [
+  {
+   "plan": "Demo office",
+   "cell": 1.0,
+   "cells": 800,
+   "corners": 30,
+   "grid_s": 0.006702896999968289,
+   "graph_s": 0.0034274160000222764,
+   "checks_s": 0.013541072999942116,
+   "total_s": 0.02367138599993268
+  },
+  {
+   "plan": "Demo office",
+   "cell": 0.5,
+   "cells": 3200,
+   "corners": 30,
+   "grid_s": 0.0220789939999122,
+   "graph_s": 0.0035937210000156483,
+   "checks_s": 0.022955957000021954,
+   "total_s": 0.0486286719999498
+  },
+  {
+   "plan": "Demo office",
+   "cell": 0.25,
+   "cells": 12800,
+   "corners": 30,
+   "grid_s": 0.09385135100001207,
+   "graph_s": 0.0035453170000891987,
+   "checks_s": 0.06660740999996051,
+   "total_s": 0.16400407800006178
+  },
+  {
+   "plan": "Vienna floor",
+   "cell": 0.5,
+   "cells": 1138,
+   "corners": 296,
+   "grid_s": 0.030046190000120987,
+   "graph_s": 0.4164430180001091,
+   "checks_s": 0.2739247599997725,
+   "total_s": 0.7204139680000026
+  },
+  {
+   "plan": "Vienna floor",
+   "cell": 0.25,
+   "cells": 4553,
+   "corners": 296,
+   "grid_s": 0.09075613799996063,
+   "graph_s": 0.4072684580000896,
+   "checks_s": 0.2626079359999949,
+   "total_s": 0.7606325320000451
+  },
+  {
+   "plan": "Vienna floor",
+   "cell": 0.2,
+   "cells": 7119,
+   "corners": 296,
+   "grid_s": 0.1396231670000816,
+   "graph_s": 0.4083507319999171,
+   "checks_s": 0.3148183999999219,
+   "total_s": 0.8627922989999206
+  }
+ ],
+ "scenarios": [
+  {
+   "code": "CTE",
+   "use": "office",
+   "sprinklered": false,
+   "exits": 2,
+   "limit": 50.0,
+   "fails": [],
+   "worst": 29.149613240366513
+  },
+  {
+   "code": "CTE",
+   "use": "office",
+   "sprinklered": false,
+   "exits": 1,
+   "limit": 25.0,
+   "fails": [
+    "S16",
+    "N16",
+    "S24",
+    "N24",
+    "S32",
+    "N32"
+   ],
+   "worst": 45.45097237742844
+  },
+  {
+   "code": "CTE",
+   "use": "office",
+   "sprinklered": true,
+   "exits": 1,
+   "limit": 31.25,
+   "fails": [
+    "S24",
+    "N24",
+    "S32",
+    "N32"
+   ],
+   "worst": 45.45097237742844
+  },
+  {
+   "code": "IBC",
+   "use": "business",
+   "sprinklered": false,
+   "exits": 2,
+   "limit": 60.96,
+   "fails": [],
+   "worst": 29.149613240366513
+  },
+  {
+   "code": "IBC",
+   "use": "business",
+   "sprinklered": false,
+   "exits": 1,
+   "limit": 22.86,
+   "fails": [
+    "S16",
+    "N16",
+    "S24",
+    "N24",
+    "S32",
+    "N32"
+   ],
+   "worst": 45.45097237742844
+  },
+  {
+   "code": "IBC",
+   "use": "business",
+   "sprinklered": true,
+   "exits": 1,
+   "limit": 30.48,
+   "fails": [
+    "S24",
+    "N24",
+    "S32",
+    "N32"
+   ],
+   "worst": 45.45097237742844
+  }
+ ],
+ "machine": "Python 3.13.18, Intel Xeon"
+}

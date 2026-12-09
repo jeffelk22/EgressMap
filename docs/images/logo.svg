@@ -1,0 +1,10 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 88' width='88' height='88' role='img' aria-labelledby='t d' font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">
+<title id='t'>EgressMap</title><desc id='d'>A small plan in walking distance bands, green near its exit on the left and red far from it</desc>
+<style>@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<rect width='88' height='88' rx='14' fill='#15191A'/>
+<defs><clipPath id='plan'><rect x='12' y='16' width='64' height='56'/></clipPath></defs>
+<g clip-path='url(#plan)'><circle cx='12' cy='44' r='96' fill='#C80028'/><circle cx='12' cy='44' r='74' fill='#FF841C'/><circle cx='12' cy='44' r='56' fill='#FFB02C'/><circle cx='12' cy='44' r='40' fill='#E9D73C'/><circle cx='12' cy='44' r='24' fill='#68B93C'/></g>
+<path d='M12 36V16h64v56H12V52' stroke='#fff' stroke-width='4' fill='none' stroke-linecap='square'/>
+<path d='M44 16v22M44 50v22' stroke='#fff' stroke-width='3' fill='none'/>
+<circle cx='12' cy='44' r='7' fill='#0A8A43' stroke='#fff' stroke-width='2.5'/>
+</svg>

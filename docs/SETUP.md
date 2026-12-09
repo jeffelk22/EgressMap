@@ -1,6 +1,6 @@
 # Setting up the EgressMap component in Grasshopper
 
-Tested logic: the distance engine is covered by `tests/test_core.py` (19 tests, plain Python).
+Tested logic: the distance engine is covered by `tests/test_core.py` (21 tests, plain Python).
 
 **Tested in Rhino 8 + Grasshopper (Windows, 7 Dec 2026)** on the demo plan, CTE office, no sprinklers:
 - Both exits: all 10 rooms PASS at 50 m, longest exact escape 29.1 m, 30 corner nodes, 3200 cells.
@@ -20,7 +20,7 @@ Tested logic: the distance engine is covered by `tests/test_core.py` (19 tests, 
 - Quick start: in Rhino 8 run `ScriptEditor`, open `examples/make_demo_plan.py`, and run it.
   It draws a 40 x 20 m office (corridor, 10 rooms, two exits) on the layers below.
   With both exits, every room reaches 2 exits, so CTE office allows 50 m: all rooms pass
-  (longest exact escape about 29.2 m). Delete or disconnect the east exit point: every room
+  (longest exact escape 29.1 m). Delete or disconnect the east exit point: every room
   now reaches only 1 exit, the limit drops to 25 m and the six eastern rooms fail.
 - Your own plan, on the XY plane:
   - `EM_Floor`: one closed curve, the floor outline
