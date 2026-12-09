@@ -16,11 +16,15 @@ not only what Rhino's script editor ships. The same pure-Python core
 ## Setup (Windows, Rhino 8)
 
 1. Install Hops in Rhino: run `_PackageManager`, search **Hops**, install, restart Rhino.
+   For Rhino 8 pick Hops **0.17.2** (Hops 9.x only supports Rhino 9). From a command line:
+   `"C:\Program Files\Rhino 8\System\Yak.exe" install hops 0.17.2`
 2. Install the server packages with any Python 3.9+ (Rhino 8's own Python works):
 
    ```
-   %USERPROFILE%\.rhinocode\py39-rh8\python.exe -m pip install ghhops-server rhino3dm
+   %USERPROFILE%\.rhinocode\py39-rh8\python.exe -m pip install ghhops-server rhino3dm flask
    ```
+
+   (ghhops-server needs Flask/Werkzeug installed even in standalone mode.)
 
 3. Start the server from the repo folder and leave the window open:
 
@@ -68,3 +72,5 @@ Hops server.
 - Checked against the demo plan (`examples/egressmap_demo.3dm`, CTE office):
   3200 cells, 30 corner nodes, longest escape 29.1 m, all 10 rooms PASS,
   the same as the Script component.
+- Checked in Rhino 8 + Hops 0.17.2 on the TU Wien OG1 plan: 4581 cells, longest
+  escape 19.5 m, all 21 rooms PASS, every report line identical to the Script component.
