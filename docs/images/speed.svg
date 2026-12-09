@@ -1,0 +1,50 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 572' width='1200' height='572' role='img' aria-labelledby='t d' font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">
+<title id='t'>Where the time of one EgressMap update goes</title><desc id='d'>Stacked bars for the demo office and the Vienna floor at three cell sizes each: grid, corner graph and room checks. The demo office takes 0.02 to 0.16 s, the Vienna floor 0.72 to 0.86 s, most of it in the corner graph.</desc>
+<style>@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<rect width='1200' height='572' rx='14' fill='#FFFFFF'/>
+<text x='40' y='52' font-size='26' font-weight='800' fill='#15191A' letter-spacing='-0.4' text-anchor='start'>Where the time of one update goes</text>
+<text x='40' y='80' font-size='15' font-weight='500' fill='#3E4A44' letter-spacing='0' text-anchor='start'>Python 3.13.18 outside Rhino, Intel Xeon, median of 3 runs</text>
+<rect x='330' y='100' width='16' height='16' rx='3' fill='#0A8A43'/>
+<text x='354' y='113' font-size='14' font-weight='600' fill='#3E4A44' letter-spacing='0' text-anchor='start'>grid</text>
+<rect x='500' y='100' width='16' height='16' rx='3' fill='#4A32B8'/>
+<text x='524' y='113' font-size='14' font-weight='600' fill='#3E4A44' letter-spacing='0' text-anchor='start'>corner graph</text>
+<rect x='670' y='100' width='16' height='16' rx='3' fill='#E8771E'/>
+<text x='694' y='113' font-size='14' font-weight='600' fill='#3E4A44' letter-spacing='0' text-anchor='start'>room checks</text>
+<text x='40' y='164' font-size='16' font-weight='700' fill='#15191A' letter-spacing='-0.1' text-anchor='start'>Demo office · cell 1 m</text>
+<text x='40' y='184' font-size='13' font-weight='500' fill='#66736B' letter-spacing='0' text-anchor='start'>800 cells · 30 corners</text>
+<rect x='330.0' y='150' width='5.6' height='30' fill='#0A8A43'/>
+<rect x='335.6' y='150' width='2.9' height='30' fill='#4A32B8'/>
+<rect x='338.4' y='150' width='11.3' height='30' fill='#E8771E'/>
+<text x='359.72615499994396' y='171' font-size='15' font-weight='700' fill='#15191A' letter-spacing='0' text-anchor='start'>0.02 s</text>
+<text x='40' y='226' font-size='16' font-weight='700' fill='#15191A' letter-spacing='-0.1' text-anchor='start'>Demo office · cell 0.5 m</text>
+<text x='40' y='246' font-size='13' font-weight='500' fill='#66736B' letter-spacing='0' text-anchor='start'>3,200 cells · 30 corners</text>
+<rect x='330.0' y='212' width='18.4' height='30' fill='#0A8A43'/>
+<rect x='348.4' y='212' width='3.0' height='30' fill='#4A32B8'/>
+<rect x='351.4' y='212' width='19.1' height='30' fill='#E8771E'/>
+<text x='380.5238933332915' y='233' font-size='15' font-weight='700' fill='#15191A' letter-spacing='0' text-anchor='start'>0.05 s</text>
+<text x='40' y='288' font-size='16' font-weight='700' fill='#15191A' letter-spacing='-0.1' text-anchor='start'>Demo office · cell 0.25 m</text>
+<text x='40' y='308' font-size='13' font-weight='500' fill='#66736B' letter-spacing='0' text-anchor='start'>12,800 cells · 30 corners</text>
+<rect x='330.0' y='274' width='78.2' height='30' fill='#0A8A43'/>
+<rect x='408.2' y='274' width='3.0' height='30' fill='#4A32B8'/>
+<rect x='411.2' y='274' width='55.5' height='30' fill='#E8771E'/>
+<text x='476.67006500005147' y='295' font-size='15' font-weight='700' fill='#15191A' letter-spacing='0' text-anchor='start'>0.16 s</text>
+<text x='40' y='350' font-size='16' font-weight='700' fill='#15191A' letter-spacing='-0.1' text-anchor='start'>Vienna floor · cell 0.5 m</text>
+<text x='40' y='370' font-size='13' font-weight='500' fill='#66736B' letter-spacing='0' text-anchor='start'>1,138 cells · 296 corners</text>
+<rect x='330.0' y='336' width='25.0' height='30' fill='#0A8A43'/>
+<rect x='355.0' y='336' width='347.0' height='30' fill='#4A32B8'/>
+<rect x='702.1' y='336' width='228.3' height='30' fill='#E8771E'/>
+<text x='940.3449733333355' y='357' font-size='15' font-weight='700' fill='#15191A' letter-spacing='0' text-anchor='start'>0.72 s</text>
+<text x='40' y='412' font-size='16' font-weight='700' fill='#15191A' letter-spacing='-0.1' text-anchor='start'>Vienna floor · cell 0.25 m</text>
+<text x='40' y='432' font-size='13' font-weight='500' fill='#66736B' letter-spacing='0' text-anchor='start'>4,553 cells · 296 corners</text>
+<rect x='330.0' y='398' width='75.6' height='30' fill='#0A8A43'/>
+<rect x='405.6' y='398' width='339.4' height='30' fill='#4A32B8'/>
+<rect x='745.0' y='398' width='218.8' height='30' fill='#E8771E'/>
+<text x='973.8604433333709' y='419' font-size='15' font-weight='700' fill='#15191A' letter-spacing='0' text-anchor='start'>0.76 s</text>
+<text x='40' y='474' font-size='16' font-weight='700' fill='#15191A' letter-spacing='-0.1' text-anchor='start'>Vienna floor · cell 0.2 m</text>
+<text x='40' y='494' font-size='13' font-weight='500' fill='#66736B' letter-spacing='0' text-anchor='start'>7,119 cells · 296 corners</text>
+<rect x='330.0' y='460' width='116.4' height='30' fill='#0A8A43'/>
+<rect x='446.4' y='460' width='340.3' height='30' fill='#4A32B8'/>
+<rect x='786.6' y='460' width='262.3' height='30' fill='#E8771E'/>
+<text x='1058.9935824999338' y='481' font-size='15' font-weight='700' fill='#15191A' letter-spacing='0' text-anchor='start'>0.86 s</text>
+<text x='40' y='544' font-size='13' font-weight='500' fill='#66736B' letter-spacing='0' text-anchor='start'>The corner graph does not depend on the cell size, so a finer map costs little; plans with many short wall pieces cost more.</text>
+</svg>
