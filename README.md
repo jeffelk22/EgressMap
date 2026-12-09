@@ -49,6 +49,11 @@ Mock-ups made with the real engine (not Rhino screenshots):
 4. Move walls or exits in Rhino and watch the map update.
 5. Optionally give a CSV path to export the room report.
 
+**Or run it through Hops:** start `python hops/egressmap_hops.py` and point a Grasshopper
+Hops component at `http://localhost:5000/egressmap`. The solve then runs in a separate
+CPython process with the same inputs and outputs. Setup and the reasons in
+[docs/HOPS.md](docs/HOPS.md).
+
 ## Tests
 The distance engine is plain Python and can be tested without Rhino:
 
@@ -92,6 +97,7 @@ Sources (checked December 2026):
 
 ## Repo layout
 - `grasshopper/egressmap.py` the Grasshopper script component
+- `hops/egressmap_hops.py` the same engine as a Hops server (ghhops-server)
 - `tests/` tests for the distance engine
 - `examples/make_demo_plan.py` draws a demo office plan in Rhino
 - `docs/` tool documentation
